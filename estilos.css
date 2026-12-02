@@ -28,7 +28,8 @@ canvas {
 }
 
 canvas:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.opcion input:focus-visible {
   outline: 4px solid #ffd23f;
   outline-offset: 4px;
 }
@@ -106,4 +107,28 @@ button {
 button:active {
   transform: translateY(4px);
   box-shadow: 0 2px 0 #b8323a;
+}
+
+/* Casillas de opciones (por ejemplo, «Reducir movimiento») */
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.opcion input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #ffd23f;
+  cursor: pointer;
+}
+
+/* Si el sistema pide menos movimiento, el botón no se hunde al pulsarlo */
+@media (prefers-reduced-motion: reduce) {
+  button:active {
+    transform: none;
+  }
 }
