@@ -29,7 +29,8 @@ canvas {
 
 canvas:focus-visible,
 button:focus-visible,
-.opcion input:focus-visible {
+.opcion input:focus-visible,
+.opcion select:focus-visible {
   outline: 4px solid #ffd23f;
   outline-offset: 4px;
 }
@@ -131,4 +132,63 @@ button:active {
   button:active {
     transform: none;
   }
+}
+
+/* Pantalla de opciones */
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+button.secundario {
+  font-size: 20px;
+  padding: 10px 28px;
+  background: #3b3f6b;
+  box-shadow: 0 6px 0 #23264a;
+}
+
+button.secundario:active {
+  box-shadow: 0 2px 0 #23264a;
+}
+
+#pantalla-opciones {
+  overflow-y: auto;
+  /* «safe»: si no cabe, empieza arriba y se puede desplazar (no se corta el título) */
+  justify-content: safe center;
+  gap: 10px;
+  padding: 16px;
+}
+
+#pantalla-opciones h2 {
+  font-size: clamp(24px, 5vw, 40px);
+}
+
+@media (max-width: 640px) {
+  .opcion,
+  .opcion select {
+    font-size: 16px;
+  }
+  .opciones {
+    gap: 8px;
+  }
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.opcion select {
+  font: inherit;
+  font-size: 18px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 2px solid #ffd23f;
+  background: #ffffff;
+  color: #1b1f3b;
 }
