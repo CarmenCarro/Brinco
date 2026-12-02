@@ -49,8 +49,10 @@
       saltosExtra: 0, // pon 1 para doble salto
       coyote: 0.1, // segundos para saltar después de dejar el suelo
       memoriaSalto: 0.12, // segundos que se recuerda una pulsación de salto
+      ritmo: 1, // velocidad de todo el juego: 1 normal, 0.5 a mitad (opción de dificultad)
+      saltoCompleto: false, // true: el salto no se corta al soltar la tecla
     },
-    estado: "titulo", // titulo · jugando · pausa · nivelSuperado · fin
+    estado: "titulo", // titulo · jugando · pausa · opciones · nivelSuperado · fin
     nivelActual: 0,
     monedas: 0,
     muertes: 0,
@@ -323,7 +325,7 @@
 
     // Salto más corto si se suelta la tecla
     const saltando = Juego.teclas.Space || Juego.teclas.ArrowUp || Juego.teclas.KeyW;
-    if (!saltando && j.vy < -200) j.vy += a.gravedad * 1.2 * dt;
+    if (!saltando && !a.saltoCompleto && j.vy < -200) j.vy += a.gravedad * 1.2 * dt;
 
     j.vy = Math.min(j.vy + a.gravedad * dt, 1400);
 
@@ -379,7 +381,7 @@
 
   let ultimo = performance.now();
   function bucle(ahora) {
-    const dt = Math.min(0.033, (ahora - ultimo) / 1000);
+    const dt = Math.min(0.033, (ahora - ultimo) / 1000) * (Juego.ajustes.ritmo || 1);
     ultimo = ahora;
     if (Juego.estado === "jugando") actualizar(dt);
     actualizarParticulas(dt);
@@ -562,11 +564,18 @@
   }
 
   function actualizarPantallas() {
-    const pantallas = { titulo: "pantalla-titulo", pausa: "pantalla-pausa", nivelSuperado: "pantalla-nivel", fin: "pantalla-fin" };
+    const pantallas = {
+      titulo: "pantalla-titulo",
+      pausa: "pantalla-pausa",
+      opciones: "pantalla-opciones",
+      nivelSuperado: "pantalla-nivel",
+      fin: "pantalla-fin",
+    };
     Object.entries(pantallas).forEach(([estado, id]) => {
       document.getElementById(id).hidden = Juego.estado !== estado;
     });
-    document.getElementById("hud").hidden = Juego.estado === "titulo";
+    document.getElementById("hud").hidden =
+      Juego.estado === "titulo" || (Juego.estado === "opciones" && estadoAntesDeOpciones === "titulo");
     if (Juego.estado === "nivelSuperado") {
       document.getElementById("nivel-superado-nombre").textContent = Juego.niveles[Juego.nivelActual].nombre;
       document.getElementById("nivel-siguiente-nombre").textContent = Juego.niveles[Juego.nivelActual + 1].nombre;
@@ -575,8 +584,12 @@
       document.getElementById("fin-resumen").textContent =
         `${Juego.niveles.length} niveles · ${Juego.monedas} monedas · ${Juego.muertes} caídas · ${formatoTiempo(Juego.tiempo)}`;
     }
-    const visible = document.querySelector(".pantalla:not([hidden]) button");
+    // El foco va al primer control de la pantalla visible; si no hay, al juego
+    const visible = document.querySelector(
+      ".pantalla:not([hidden]) :is(button, input, select)"
+    );
     if (visible) visible.focus();
+    else if (Juego.estado === "jugando") lienzo.focus();
     actualizarHud();
   }
 
@@ -595,6 +608,8 @@
       }
     } else if (Juego.estado === "pausa" && (e.code === "Escape" || e.code === "KeyP")) {
       Juego.continuar();
+    } else if (Juego.estado === "opciones" && e.code === "Escape") {
+      Juego.cerrarOpciones();
     }
   });
   addEventListener("keyup", (e) => (Juego.teclas[e.code] = false));
@@ -616,11 +631,39 @@
     lienzo.focus();
   };
 
+  // Opciones: se abren desde el título o desde la pausa, y vuelven allí
+  let estadoAntesDeOpciones = "titulo";
+  Juego.abrirOpciones = function () {
+    estadoAntesDeOpciones = Juego.estado;
+    Juego.estado = "opciones";
+    actualizarPantallas();
+  };
+  Juego.cerrarOpciones = function () {
+    Juego.estado = estadoAntesDeOpciones;
+    actualizarPantallas();
+    const boton = document.querySelector(".pantalla:not([hidden]) .boton-opciones");
+    if (boton) boton.focus();
+  };
+
+  // Saltarse el nivel (opción de dificultad, desde la pausa)
+  Juego.saltarNivel = function () {
+    if (Juego.nivelActual + 1 < Juego.niveles.length) {
+      cargarNivel(Juego.nivelActual + 1);
+    } else {
+      Juego.estado = "fin";
+      actualizarPantallas();
+      if (Juego.anunciar) Juego.anunciar("Has saltado el último nivel. ¡Fin del juego!", true);
+    }
+  };
+
   Juego.arrancar = function () {
     document.getElementById("boton-empezar").addEventListener("click", Juego.empezar);
     document.getElementById("boton-siguiente").addEventListener("click", Juego.siguienteNivel);
     document.getElementById("boton-continuar").addEventListener("click", Juego.continuar);
     document.getElementById("boton-otra").addEventListener("click", Juego.empezar);
+    document.querySelectorAll(".boton-opciones").forEach((b) => b.addEventListener("click", Juego.abrirOpciones));
+    document.getElementById("boton-volver").addEventListener("click", Juego.cerrarOpciones);
+    document.getElementById("boton-saltar-nivel").addEventListener("click", Juego.saltarNivel);
     document.querySelectorAll(".opcion-movimiento").forEach((casilla) =>
       casilla.addEventListener("change", () => Juego.reducirMovimiento(casilla.checked))
     );

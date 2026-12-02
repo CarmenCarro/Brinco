@@ -14,22 +14,45 @@
         <span>🗺️ <b id="hud-nivel"></b></span>
         <span>🪙 <b id="hud-monedas">0</b></span>
         <span>💀 <b id="hud-muertes">0</b></span>
-        <span>⏱️ <b id="hud-tiempo">0:00</b></span>
+        <span id="hud-cronometro">⏱️ <b id="hud-tiempo">0:00</b></span>
       </div>
 
       <section id="pantalla-titulo" class="pantalla">
         <h1>Brinco</h1>
         <p class="lema">El plataformas que ha construido toda la clase</p>
         <p class="niveles">Niveles: <span id="lista-niveles"></span></p>
-        <button type="button" id="boton-empezar">Jugar</button>
-        <label class="opcion"><input type="checkbox" class="opcion-movimiento" /> Reducir movimiento</label>
+        <div class="botones">
+          <button type="button" id="boton-empezar">Jugar</button>
+          <button type="button" class="boton-opciones secundario">Opciones</button>
+        </div>
         <p class="ayuda">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
       </section>
 
       <section id="pantalla-pausa" class="pantalla" hidden>
         <h2>Pausa</h2>
         <button type="button" id="boton-continuar">Seguir jugando</button>
-        <label class="opcion"><input type="checkbox" class="opcion-movimiento" /> Reducir movimiento</label>
+        <div class="botones">
+          <button type="button" class="boton-opciones secundario">Opciones</button>
+          <button type="button" id="boton-saltar-nivel" class="secundario">Saltar este nivel</button>
+        </div>
+      </section>
+
+      <section id="pantalla-opciones" class="pantalla" aria-labelledby="titulo-opciones" hidden>
+        <h2 id="titulo-opciones">Opciones</h2>
+        <div class="opciones">
+          <label class="opcion">
+            Velocidad del juego
+            <select id="opcion-ritmo">
+              <option value="1">Normal</option>
+              <option value="0.75">Más lenta (75 %)</option>
+              <option value="0.5">Muy lenta (50 %)</option>
+            </select>
+          </label>
+          <label class="opcion"><input type="checkbox" id="opcion-salto-completo" /> Salto siempre completo (no hace falta mantener la tecla)</label>
+          <label class="opcion"><input type="checkbox" id="opcion-cronometro" /> Mostrar el cronómetro</label>
+          <label class="opcion"><input type="checkbox" class="opcion-movimiento" /> Reducir movimiento</label>
+        </div>
+        <button type="button" id="boton-volver">Volver</button>
       </section>
 
       <section id="pantalla-nivel" class="pantalla" hidden>
@@ -48,6 +71,7 @@
     <!-- 1. El motor -->
     <script src="motor/motor.js"></script>
     <script src="motor/elementos.js"></script>
+    <script src="motor/opciones.js"></script>
     <script src="accesibilidad/anuncios.js"></script>
 
     <!-- 2. Las mecánicas: un archivo por mecánica en mecanicas/. Añade aquí la tuya. -->

@@ -110,6 +110,11 @@ Juego.ajustes.gravedad = 1800; // flota más
 Ojo: los ajustes afectan a todos los niveles. Si un poder es solo para vuestro
 nivel, cambiadlo en el evento `nivel` y devolvedlo al valor de antes al salir.
 
+`Juego.ajustes.ritmo` (velocidad de todo el juego) y
+`Juego.ajustes.saltoCompleto` los elige quien juega en la pantalla
+«Opciones»: no los cambiéis desde un nivel o una mecánica. Como todo usa `dt`,
+vuestras mecánicas ya van más lentas solas si alguien baja la velocidad.
+
 ## Eventos
 
 ```js
