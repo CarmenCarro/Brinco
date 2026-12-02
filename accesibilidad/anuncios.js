@@ -70,9 +70,9 @@
   // --- Caer o tocar pinchos ----------------------------------------------------
 
   Juego.al("muerte", () => {
-    const desde = hayBanderaActiva() ? "la última bandera" : "el principio del nivel";
+    const desde = hayBanderaActiva() ? "a la última bandera" : "al principio del nivel";
     Juego.anunciar(
-      `Has caído. Vuelves a ${desde}. Llevas ${plural(Juego.muertes, "caída", "caídas")}.`,
+      `Has caído. Vuelves ${desde}. Llevas ${plural(Juego.muertes, "caída", "caídas")}.`,
       true
     );
   });

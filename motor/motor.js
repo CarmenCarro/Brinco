@@ -63,7 +63,23 @@
     tema: TEMA_BASE,
     camara: { x: 0, y: 0 },
     teclas: {},
+    // Qué teclas hace cada acción (se pueden cambiar en Opciones → Controles)
+    controles: {
+      izquierda: ["ArrowLeft", "KeyA"],
+      derecha: ["ArrowRight", "KeyD"],
+      saltar: ["Space", "ArrowUp", "KeyW"],
+      reintentar: ["KeyR"],
+      pausa: ["KeyP"], // Escape pausa siempre, además de estas
+    },
   });
+
+  // ¿Está pulsada alguna tecla de esta acción? Ej.: Juego.pulsada("saltar")
+  Juego.pulsada = function (accion) {
+    return (Juego.controles[accion] || []).some((codigo) => Juego.teclas[codigo]);
+  };
+  function esDe(accion, codigo) {
+    return (Juego.controles[accion] || []).includes(codigo);
+  }
 
   // --- Movimiento reducido ----------------------------------------------------
   // Si la persona lo pide (en su sistema o con la casilla del juego), quitamos
@@ -289,8 +305,8 @@
   function moverJugadora(dt) {
     const j = Juego.jugadora;
     const a = Juego.ajustes;
-    const izq = Juego.teclas.ArrowLeft || Juego.teclas.KeyA;
-    const der = Juego.teclas.ArrowRight || Juego.teclas.KeyD;
+    const izq = Juego.pulsada("izquierda");
+    const der = Juego.pulsada("derecha");
     const direccion = (der ? 1 : 0) - (izq ? 1 : 0);
 
     // Correr con aceleración y frenar con fricción
@@ -324,7 +340,7 @@
     }
 
     // Salto más corto si se suelta la tecla
-    const saltando = Juego.teclas.Space || Juego.teclas.ArrowUp || Juego.teclas.KeyW;
+    const saltando = Juego.pulsada("saltar");
     if (!saltando && !a.saltoCompleto && j.vy < -200) j.vy += a.gravedad * 1.2 * dt;
 
     j.vy = Math.min(j.vy + a.gravedad * dt, 1400);
@@ -596,17 +612,22 @@
   // --- Teclado --------------------------------------------------------------------
 
   addEventListener("keydown", (e) => {
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && Juego.estado === "jugando") e.preventDefault();
+    // Mientras se juega, las teclas del juego no desplazan la página
+    const delJuego =
+      ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) ||
+      Object.values(Juego.controles).some((teclas) => teclas.includes(e.code));
+    if (delJuego && Juego.estado === "jugando") e.preventDefault();
     if (e.repeat) return;
     Juego.teclas[e.code] = true;
+    const pausa = e.code === "Escape" || esDe("pausa", e.code);
     if (Juego.estado === "jugando") {
-      if (["Space", "ArrowUp", "KeyW"].includes(e.code)) Juego.jugadora.memoriaSalto = Juego.ajustes.memoriaSalto;
-      if (e.code === "KeyR") Juego.morir();
-      if (e.code === "Escape" || e.code === "KeyP") {
+      if (esDe("saltar", e.code)) Juego.jugadora.memoriaSalto = Juego.ajustes.memoriaSalto;
+      if (esDe("reintentar", e.code)) Juego.morir();
+      if (pausa) {
         Juego.estado = "pausa";
         actualizarPantallas();
       }
-    } else if (Juego.estado === "pausa" && (e.code === "Escape" || e.code === "KeyP")) {
+    } else if (Juego.estado === "pausa" && pausa) {
       Juego.continuar();
     } else if (Juego.estado === "opciones" && e.code === "Escape") {
       Juego.cerrarOpciones();

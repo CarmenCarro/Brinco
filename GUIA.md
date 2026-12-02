@@ -77,7 +77,9 @@ Juego.registrarElemento("M", {
 | ¿Se tocan dos cajas? | `Juego.chocan(a, b)` |
 | Qué letra hay en una casilla | `Juego.casilla(columna, fila)` |
 | La jugadora | `Juego.jugadora` → `x`, `y`, `w`, `h`, `vx`, `vy`, `enSuelo`, `mira` (1 o -1) |
+| ¿Pulsa una acción? | `Juego.pulsada("izquierda" \| "derecha" \| "saltar" \| "reintentar" \| "pausa")` |
 | Las teclas pulsadas | `Juego.teclas.KeyE`, `Juego.teclas.ShiftLeft`… |
+| Qué teclas tiene cada acción | `Juego.controles.saltar` → `["Space", "ArrowUp", "KeyW"]` |
 | Todas las cosas del nivel | `Juego.cosas` |
 | Avisar al lector de pantalla | `Juego.anunciar("texto")` · urgente: `Juego.anunciar("texto", true)` |
 | ¿Quiere menos movimiento? | `Juego.movimientoReducido` (`true` o `false`) |
@@ -131,3 +133,11 @@ Juego.al("fotograma", (dt) => {}); // cada fotograma mientras se juega
 
 Abrid `index.html#nivel=3` para saltar directamente al nivel 3 (contando el
 tutorial como el 1).
+
+## Controles
+
+Quien juega puede cambiar las teclas en **Opciones → Controles**. Por eso, si
+vuestra mecánica usa saltar o moverse, preguntad por la acción y no por la
+tecla: `Juego.pulsada("saltar")` en lugar de `Juego.teclas.Space`. Si añadís
+una tecla nueva (por ejemplo `KeyE` para usar algo), comprobad que no la usa
+ya ninguna acción y explicadla en el juego, también con `Juego.anunciar`.

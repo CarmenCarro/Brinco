@@ -192,3 +192,63 @@ button.secundario:active {
   background: #ffffff;
   color: #1b1f3b;
 }
+
+/* Opciones en dos grupos: Dificultad y Controles */
+.grupos-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+fieldset.opciones {
+  margin: 0;
+  padding: 10px 16px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  max-width: 420px;
+}
+
+fieldset.opciones legend {
+  padding: 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffd23f;
+}
+
+.nota {
+  margin: 0;
+  font-size: 16px;
+}
+
+.lista-controles {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+.control {
+  display: contents;
+}
+
+button.boton-tecla {
+  font-size: 18px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1b1f3b;
+  box-shadow: 0 4px 0 #9aa0c8;
+  text-align: left;
+}
+
+button.boton-tecla.esperando {
+  background: #ffd23f;
+}
+
+button.pequeno {
+  font-size: 16px;
+  padding: 6px 18px;
+}
