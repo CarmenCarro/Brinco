@@ -63,6 +63,43 @@
     teclas: {},
   });
 
+  // --- Movimiento reducido ----------------------------------------------------
+  // Si la persona lo pide (en su sistema o con la casilla del juego), quitamos
+  // lo que se mueve sin hacer falta: partículas, paralaje, cosas que flotan…
+  // Las mecánicas pueden mirarlo con `if (Juego.movimientoReducido) …`.
+
+  const PREFERENCIA = "brinco.movimientoReducido";
+  const sistema = matchMedia("(prefers-reduced-motion: reduce)");
+  function leerPreferencia() {
+    try {
+      const guardada = localStorage.getItem(PREFERENCIA);
+      if (guardada !== null) return guardada === "si";
+    } catch (e) {
+      /* sin localStorage (archivo abierto con doble clic en algunos navegadores) */
+    }
+    return sistema.matches;
+  }
+  Juego.movimientoReducido = leerPreferencia();
+  sistema.addEventListener("change", () => {
+    Juego.movimientoReducido = leerPreferencia();
+    sincronizarCasillas();
+  });
+
+  Juego.reducirMovimiento = function (activo) {
+    Juego.movimientoReducido = !!activo;
+    try {
+      localStorage.setItem(PREFERENCIA, activo ? "si" : "no");
+    } catch (e) {
+      /* no se guarda, pero funciona igual */
+    }
+    if (activo) particulas.length = 0;
+    sincronizarCasillas();
+  };
+
+  function sincronizarCasillas() {
+    document.querySelectorAll(".opcion-movimiento").forEach((c) => (c.checked = Juego.movimientoReducido));
+  }
+
   // --- API para las escuadras ---------------------------------------------
 
   Juego.registrarNivel = function (nivel) {
@@ -115,6 +152,7 @@
 
   const particulas = [];
   Juego.particulas = function (x, y, color, cantidad = 12) {
+    if (Juego.movimientoReducido) return;
     for (let i = 0; i < cantidad; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = 80 + Math.random() * 220;
@@ -371,7 +409,16 @@
     const anchoMapa = Math.max(...Juego.mapa.map((f) => f.length)) * T;
     const altoMapa = Juego.mapa.length * T;
     const objetivoX = Math.max(0, Math.min(anchoMapa - ANCHO, j.x - ANCHO * 0.4));
-    const objetivoY = Math.max(0, Math.min(altoMapa - ALTO, j.y - ALTO * 0.55));
+    let objetivoY = j.y - ALTO * 0.55;
+    if (Juego.movimientoReducido) {
+      // La cámara no sube y baja con cada salto: solo se mueve si la
+      // jugadora se acerca al borde de arriba o de abajo de la pantalla.
+      const enPantalla = j.y - Juego.camara.y;
+      objetivoY = Juego.camara.y;
+      if (enPantalla < ALTO * 0.25) objetivoY = j.y - ALTO * 0.25;
+      if (enPantalla > ALTO * 0.7) objetivoY = j.y - ALTO * 0.7;
+    }
+    objetivoY = Math.max(0, Math.min(altoMapa - ALTO, objetivoY));
     Juego.camara.x += (objetivoX - Juego.camara.x) * Math.min(1, dt * 6);
     Juego.camara.y += (objetivoY - Juego.camara.y) * Math.min(1, dt * 6);
     if (Math.floor(Juego.tiempo * 10) % 2 === 0) actualizarHud();
@@ -404,7 +451,8 @@
       ctx.beginPath();
       ctx.moveTo(0, ALTO);
       for (let x = 0; x <= ANCHO; x += 20) {
-        const mundo = x + Juego.camara.x * lento;
+        // Con movimiento reducido, las montañas se quedan quietas (sin paralaje)
+        const mundo = x + (Juego.movimientoReducido ? 0 : Juego.camara.x * lento);
         const alto = 120 + i * 60 + Math.sin(mundo / (160 - i * 50)) * (40 + i * 10) + Math.sin(mundo / 57) * 12;
         ctx.lineTo(x, ALTO - alto);
       }
@@ -472,8 +520,9 @@
     if (!j) return;
     const cx = j.x + j.w / 2;
     const base = j.y + j.h;
-    const ancho = j.w * (2 - j.estira) * 1.1;
-    const alto = j.h * j.estira;
+    const estira = Juego.movimientoReducido ? 1 : j.estira; // sin estirarse ni aplastarse
+    const ancho = j.w * (2 - estira) * 1.1;
+    const alto = j.h * estira;
     ctx.fillStyle = "rgba(0,0,0,0.15)";
     ctx.beginPath();
     ctx.ellipse(cx, base + 2, ancho / 2, 4, 0, 0, Math.PI * 2);
@@ -572,6 +621,10 @@
     document.getElementById("boton-siguiente").addEventListener("click", Juego.siguienteNivel);
     document.getElementById("boton-continuar").addEventListener("click", Juego.continuar);
     document.getElementById("boton-otra").addEventListener("click", Juego.empezar);
+    document.querySelectorAll(".opcion-movimiento").forEach((casilla) =>
+      casilla.addEventListener("change", () => Juego.reducirMovimiento(casilla.checked))
+    );
+    sincronizarCasillas();
     document.getElementById("lista-niveles").textContent = Juego.niveles.map((n) => n.nombre).join(" · ");
     if (Juego.niveles.length && location.hash.startsWith("#nivel=")) {
       cargarNivel(Math.min(Juego.niveles.length - 1, parseInt(location.hash.slice(7), 10) - 1));

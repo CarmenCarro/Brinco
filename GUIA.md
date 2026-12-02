@@ -79,6 +79,25 @@ Juego.registrarElemento("M", {
 | La jugadora | `Juego.jugadora` → `x`, `y`, `w`, `h`, `vx`, `vy`, `enSuelo`, `mira` (1 o -1) |
 | Las teclas pulsadas | `Juego.teclas.KeyE`, `Juego.teclas.ShiftLeft`… |
 | Todas las cosas del nivel | `Juego.cosas` |
+| Avisar al lector de pantalla | `Juego.anunciar("texto")` · urgente: `Juego.anunciar("texto", true)` |
+| ¿Quiere menos movimiento? | `Juego.movimientoReducido` (`true` o `false`) |
+
+### Movimiento reducido
+
+Hay personas a las que el movimiento en pantalla les marea. Si lo piden (en su
+sistema o con la casilla «Reducir movimiento» del juego),
+`Juego.movimientoReducido` vale `true`. En vuestras mecánicas, dejad quieto lo
+que solo es decoración (flotar, girar, ondear); lo que forma parte del juego
+(una plataforma que se mueve, un enemigo) sigue moviéndose:
+
+```js
+dibujar(ctx, cosa, t, J) {
+  const flota = J.movimientoReducido ? 0 : Math.sin(t * 3) * 2;
+  // …
+},
+```
+
+Las partículas ya se apagan solas con esta opción.
 
 ## Ajustes (cambian cómo se siente el juego)
 
