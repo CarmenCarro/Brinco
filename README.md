@@ -6,6 +6,28 @@ el trampolín. Hasta dónde llegue, depende de vuestro equipo.
 
 - **El original:** https://brinco-khaki.vercel.app
 
+> [!IMPORTANT]
+> **Aviso: el motor ha cambiado.** Hemos añadido cuatro mejoras de
+> accesibilidad y tres de ellas tocan el motor (`motor/`).
+>
+> **Antes de tu siguiente tarea, abre una sesión nueva** para que Claude parta
+> de la versión actualizada. Si tienes una rama a medias, pídele: «Trae los
+> cambios de main a mi rama».
+>
+> Qué hay de nuevo:
+>
+> 1. **Lector de pantalla:** el juego anuncia lo importante (nivel, caídas,
+>    meta…). En vuestra mecánica: `Juego.anunciar("¡Has cogido la llave!")`.
+> 2. **Movimiento reducido:** si `Juego.movimientoReducido` vale `true`, dejad
+>    quieto lo que solo es decoración (flotar, girar, ondear).
+> 3. **Opciones de dificultad:** velocidad del juego, salto completo, ocultar
+>    el cronómetro y saltar nivel. No cambiéis `Juego.ajustes.ritmo` ni
+>    `Juego.ajustes.saltoCompleto` desde un nivel: los elige quien juega.
+> 4. **Controles que se pueden cambiar:** preguntad por la acción y no por la
+>    tecla: `Juego.pulsada("saltar")` en lugar de `Juego.teclas.Space`.
+>
+> Todo está explicado, con ejemplos, en [GUIA.md](GUIA.md).
+
 ## El reto
 
 En una hora, convertid Brinco en el mejor juego que podáis: más niveles, más
