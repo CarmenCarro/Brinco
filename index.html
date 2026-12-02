@@ -25,7 +25,7 @@
           <button type="button" id="boton-empezar">Jugar</button>
           <button type="button" class="boton-opciones secundario">Opciones</button>
         </div>
-        <p class="ayuda">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
+        <p class="ayuda" id="ayuda-controles">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
       </section>
 
       <section id="pantalla-pausa" class="pantalla" hidden>
@@ -39,18 +39,27 @@
 
       <section id="pantalla-opciones" class="pantalla" aria-labelledby="titulo-opciones" hidden>
         <h2 id="titulo-opciones">Opciones</h2>
-        <div class="opciones">
-          <label class="opcion">
-            Velocidad del juego
-            <select id="opcion-ritmo">
-              <option value="1">Normal</option>
-              <option value="0.75">Más lenta (75 %)</option>
-              <option value="0.5">Muy lenta (50 %)</option>
-            </select>
-          </label>
-          <label class="opcion"><input type="checkbox" id="opcion-salto-completo" /> Salto siempre completo (no hace falta mantener la tecla)</label>
-          <label class="opcion"><input type="checkbox" id="opcion-cronometro" /> Mostrar el cronómetro</label>
-          <label class="opcion"><input type="checkbox" class="opcion-movimiento" /> Reducir movimiento</label>
+        <div class="grupos-opciones">
+          <fieldset class="opciones">
+            <legend>Dificultad</legend>
+            <label class="opcion">
+              Velocidad del juego
+              <select id="opcion-ritmo">
+                <option value="1">Normal</option>
+                <option value="0.75">Más lenta (75 %)</option>
+                <option value="0.5">Muy lenta (50 %)</option>
+              </select>
+            </label>
+            <label class="opcion"><input type="checkbox" id="opcion-salto-completo" /> Salto siempre completo (no hace falta mantener la tecla)</label>
+            <label class="opcion"><input type="checkbox" id="opcion-cronometro" /> Mostrar el cronómetro</label>
+            <label class="opcion"><input type="checkbox" class="opcion-movimiento" /> Reducir movimiento</label>
+          </fieldset>
+          <fieldset class="opciones">
+            <legend>Controles</legend>
+            <p class="nota">Pulsa una acción y después la tecla que quieras.</p>
+            <div id="lista-controles" class="lista-controles"></div>
+            <button type="button" id="boton-restablecer-controles" class="secundario pequeno">Restablecer controles</button>
+          </fieldset>
         </div>
         <button type="button" id="boton-volver">Volver</button>
       </section>
@@ -72,6 +81,7 @@
     <script src="motor/motor.js"></script>
     <script src="motor/elementos.js"></script>
     <script src="motor/opciones.js"></script>
+    <script src="motor/controles.js"></script>
     <script src="accesibilidad/anuncios.js"></script>
 
     <!-- 2. Las mecánicas: un archivo por mecánica en mecanicas/. Añade aquí la tuya. -->
